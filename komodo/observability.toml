@@ -67,5 +67,5 @@ environment = """
 GRAFANA_ADMIN_PASSWORD='[[GRAFANA_ADMIN_PASSWORD]]'
 """
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["provisioning/datasources/datasources.yml", "provisioning/dashboards/dashboards.yml", "dashboards/nodes.json", "dashboards/overview.json", "dashboards/logs.json", "dashboards/pipeline.json", "dashboards/node-exporter-full.json", "dashboards/cadvisor.json", "dashboards/postgres.json", "dashboards/redis.json"]
+config_files = ["provisioning/datasources/datasources.yml", "provisioning/dashboards/dashboards.yml", "dashboards/nodes.json", "dashboards/services.json", "dashboards/overview.json", "dashboards/logs.json", "dashboards/pipeline.json", "dashboards/node-exporter-full.json", "dashboards/cadvisor.json", "dashboards/postgres.json", "dashboards/redis.json"]
 extra_args = ["--force-recreate"]
