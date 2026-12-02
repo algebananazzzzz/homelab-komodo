@@ -9,7 +9,7 @@ services:
     command:
       - |
         printf '%s' "$$NTFY_TOKEN" > /tmp/ntfy-token
-        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager --web.external-url=https://alertmanager.ops.algebananazzzzz.com --cluster.listen-address=
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager --web.external-url=https://alertmanager.mgmt.internal.algebananazzzzz.com --cluster.listen-address=
     environment:
       NTFY_TOKEN: ${NTFY_TOKEN:?}
     ports:
@@ -19,7 +19,7 @@ services:
       - data:/alertmanager
     labels:
       traefik.enable: "true"
-      traefik.http.routers.alertmanager.rule: Host(`alertmanager.ops.algebananazzzzz.com`)
+      traefik.http.routers.alertmanager.rule: Host(`alertmanager.mgmt.internal.algebananazzzzz.com`)
       traefik.http.routers.alertmanager.entrypoints: websecure
       traefik.http.routers.alertmanager.middlewares: admin-auth@file
       traefik.http.services.alertmanager.loadbalancer.server.port: "9093"

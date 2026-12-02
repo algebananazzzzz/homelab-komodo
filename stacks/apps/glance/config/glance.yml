@@ -6,7 +6,7 @@ $include: shared/base.yml
 document:
   head: |
     <script>
-      const privateHost = /\.(home|ops)\.algebananazzzzz\.com$/;
+      const privateHost = /\.internal\.algebananazzzzz\.com$/;
       new MutationObserver((mutations, observer) => {
         const links = [...document.querySelectorAll('a[href]')].filter((link) => privateHost.test(link.hostname));
         if (!links.length) return;
@@ -49,37 +49,40 @@ pages:
               - title: Authentik
                 url: https://${AUTHENTIK_HOSTNAME}
                 icon: si:authentik
+              - title: ntfy
+                url: https://${NTFY_HOSTNAME}
+                icon: di:ntfy
 
           - type: bookmarks
             title: Media
             groups:
               - links:
                   - title: Jellyfin
-                    url: https://jellyfin.home.algebananazzzzz.com/web/
+                    url: https://jellyfin.svc.internal.algebananazzzzz.com/web/
                     description: Tailnet only
                     icon: si:jellyfin
                   - title: Jellyseerr
-                    url: https://jellyseerr.home.algebananazzzzz.com/login
+                    url: https://jellyseerr.svc.internal.algebananazzzzz.com/login
                     description: Tailnet only
                     icon: di:jellyseerr
                   - title: Radarr
-                    url: https://radarr.home.algebananazzzzz.com/radarr/
+                    url: https://radarr.svc.internal.algebananazzzzz.com/radarr/
                     description: Tailnet only
                     icon: si:radarr
                   - title: Sonarr
-                    url: https://sonarr.home.algebananazzzzz.com/sonarr/
+                    url: https://sonarr.svc.internal.algebananazzzzz.com/sonarr/
                     description: Tailnet only
                     icon: si:sonarr
                   - title: Lidarr
-                    url: https://lidarr.home.algebananazzzzz.com/lidarr/
+                    url: https://lidarr.svc.internal.algebananazzzzz.com/lidarr/
                     description: Tailnet only
                     icon: di:lidarr
                   - title: Bazarr
-                    url: https://bazarr.home.algebananazzzzz.com/bazarr
+                    url: https://bazarr.svc.internal.algebananazzzzz.com/bazarr
                     description: Tailnet only
                     icon: di:bazarr
                   - title: Prowlarr
-                    url: https://prowlarr.home.algebananazzzzz.com/prowlarr/
+                    url: https://prowlarr.svc.internal.algebananazzzzz.com/prowlarr/
                     description: Tailnet only
                     icon: di:prowlarr
 
@@ -88,36 +91,32 @@ pages:
             groups:
               - links:
                   - title: Komodo
-                    url: https://komodo.ops.algebananazzzzz.com
+                    url: https://komodo.mgmt.internal.algebananazzzzz.com
                     description: Tailnet only
                     icon: di:komodo
                   - title: Pi-hole
-                    url: https://pihole.ops.algebananazzzzz.com/admin/
+                    url: https://pihole.mgmt.internal.algebananazzzzz.com/admin/
                     description: Tailnet only
                     icon: si:pihole
                   - title: Traefik
-                    url: https://traefik.ops.algebananazzzzz.com/dashboard/
+                    url: https://traefik.mgmt.internal.algebananazzzzz.com/dashboard/
                     description: Tailnet only
                     icon: si:traefikproxy
                   - title: Grafana
-                    url: https://grafana.ops.algebananazzzzz.com
+                    url: https://grafana.mgmt.internal.algebananazzzzz.com
                     description: Tailnet only
                     icon: si:grafana
                   - title: Prometheus
-                    url: https://prometheus.ops.algebananazzzzz.com
+                    url: https://prometheus.mgmt.internal.algebananazzzzz.com
                     description: Tailnet only
                     icon: si:prometheus
                   - title: Alertmanager
-                    url: https://alertmanager.ops.algebananazzzzz.com
+                    url: https://alertmanager.mgmt.internal.algebananazzzzz.com
                     description: Tailnet only
                     icon: si:prometheus
                   - title: UGOS
-                    url: https://ugos.ops.algebananazzzzz.com/
+                    url: https://ugos.mgmt.internal.algebananazzzzz.com/
                     description: Tailnet only
                     icon: si:ubiquiti
-                  - title: ntfy
-                    url: https://ntfy.home.algebananazzzzz.com
-                    description: Tailnet only
-                    icon: di:ntfy
 
   - $include: shared/buses.yml

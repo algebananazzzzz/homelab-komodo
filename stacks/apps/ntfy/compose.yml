@@ -6,7 +6,7 @@ services:
     image: binwiederhier/ntfy:v2.28.0
     command: serve
     environment:
-      NTFY_BASE_URL: https://ntfy.home.algebananazzzzz.com
+      NTFY_BASE_URL: https://ntfy.algebananazzzzz.com
       NTFY_BEHIND_PROXY: "true"
       NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
       NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
@@ -20,8 +20,8 @@ services:
       - data:/var/lib/ntfy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.ntfy.rule: Host(`ntfy.home.algebananazzzzz.com`)
-      traefik.http.routers.ntfy.entrypoints: websecure
+      traefik.http.routers.ntfy.rule: Host(`ntfy.algebananazzzzz.com`)
+      traefik.http.routers.ntfy.entrypoints: websecure,public
       traefik.http.services.ntfy.loadbalancer.server.port: "80"
     restart: unless-stopped
 

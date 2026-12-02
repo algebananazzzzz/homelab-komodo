@@ -1,6 +1,6 @@
 [[stack]]
 name = "prometheus"
-description = "Metrics, probes, and alert rules at prometheus.ops.algebananazzzzz.com."
+description = "Metrics, probes, and alert rules at prometheus.mgmt.internal.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 
@@ -16,7 +16,7 @@ extra_args = ["--force-recreate"]
 
 [[stack]]
 name = "alertmanager"
-description = "Routes alerts to ntfy, at alertmanager.ops.algebananazzzzz.com."
+description = "Routes alerts to ntfy, at alertmanager.mgmt.internal.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 
@@ -52,7 +52,7 @@ extra_args = ["--force-recreate"]
 
 [[stack]]
 name = "grafana"
-description = "Dashboards and Explore at grafana.ops.algebananazzzzz.com."
+description = "Dashboards and Explore at grafana.mgmt.internal.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 

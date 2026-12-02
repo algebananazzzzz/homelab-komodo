@@ -5,7 +5,7 @@ services:
     container_name: grafana
     image: grafana/grafana:13.2.3
     environment:
-      GF_SERVER_ROOT_URL: https://grafana.ops.algebananazzzzz.com
+      GF_SERVER_ROOT_URL: https://grafana.mgmt.internal.algebananazzzzz.com
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
@@ -17,7 +17,7 @@ services:
       - data:/var/lib/grafana
     labels:
       traefik.enable: "true"
-      traefik.http.routers.grafana.rule: Host(`grafana.ops.algebananazzzzz.com`)
+      traefik.http.routers.grafana.rule: Host(`grafana.mgmt.internal.algebananazzzzz.com`)
       traefik.http.routers.grafana.entrypoints: websecure
       traefik.http.services.grafana.loadbalancer.server.port: "3000"
     restart: unless-stopped

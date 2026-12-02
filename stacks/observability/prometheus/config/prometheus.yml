@@ -100,11 +100,11 @@ scrape_configs:
         labels: {service: authentik, instance_name: svc-apps-01}
       - targets: [https://glance.algebananazzzzz.com]
         labels: {service: glance, instance_name: svc-apps-01}
-      - targets: [https://ntfy.home.algebananazzzzz.com]
+      - targets: [https://ntfy.algebananazzzzz.com]
         labels: {service: ntfy, instance_name: svc-apps-01}
-      - targets: [https://grafana.ops.algebananazzzzz.com]
+      - targets: [https://grafana.mgmt.internal.algebananazzzzz.com]
         labels: {service: grafana, instance_name: mgmt-01}
-      - targets: [https://komodo.ops.algebananazzzzz.com]
+      - targets: [https://komodo.mgmt.internal.algebananazzzzz.com]
         labels: {service: komodo, instance_name: mgmt-01}
     relabel_configs:
       - source_labels: [__address__]

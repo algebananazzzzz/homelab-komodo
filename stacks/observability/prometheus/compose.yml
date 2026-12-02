@@ -10,7 +10,7 @@ services:
       - --storage.tsdb.retention.time=7d
       - --storage.tsdb.retention.size=5GB
       - --storage.tsdb.wal-compression
-      - --web.external-url=https://prometheus.ops.algebananazzzzz.com
+      - --web.external-url=https://prometheus.mgmt.internal.algebananazzzzz.com
     ports:
       - "9090:9090/tcp"
     volumes:
@@ -19,7 +19,7 @@ services:
       - data:/prometheus
     labels:
       traefik.enable: "true"
-      traefik.http.routers.prometheus.rule: Host(`prometheus.ops.algebananazzzzz.com`)
+      traefik.http.routers.prometheus.rule: Host(`prometheus.mgmt.internal.algebananazzzzz.com`)
       traefik.http.routers.prometheus.entrypoints: websecure
       traefik.http.routers.prometheus.middlewares: admin-auth@file
       traefik.http.services.prometheus.loadbalancer.server.port: "9090"

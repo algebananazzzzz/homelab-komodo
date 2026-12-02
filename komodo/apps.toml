@@ -37,7 +37,7 @@ NOTIFICATION_SECRET_KEY='[[KANEO_NOTIFICATION_SECRET_KEY]]'
 
 [[stack]]
 name = "ntfy"
-description = "Push notifications at ntfy.home.algebananazzzzz.com."
+description = "Push notifications at ntfy.algebananazzzzz.com."
 tags = ["apps", "homelab-komodo"]
 deploy = true
 
