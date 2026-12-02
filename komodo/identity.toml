@@ -21,7 +21,6 @@ SMTP_PASSWORD='[[SMTP_PASSWORD]]'
 POSTGRES_ADMIN_PASSWORD='[[POSTGRES_ADMIN_PASSWORD]]'
 OUTLINE_OIDC_CLIENT_SECRET='[[OUTLINE_OIDC_CLIENT_SECRET]]'
 KANEO_OIDC_CLIENT_SECRET='[[KANEO_OIDC_CLIENT_SECRET]]'
-CORUM_OIDC_CLIENT_SECRET='[[CORUM_OIDC_CLIENT_SECRET]]'
 """
 # Blueprints are re-read on restart, and Compose does not see a bind-mounted file change, so every deploy recreates.
 config_files = ["blueprints/10-groups.yaml", "blueprints/20-authentication.yaml", "blueprints/30-recovery.yaml", "blueprints/40-enrollment.yaml", "blueprints/50-applications.yaml"]

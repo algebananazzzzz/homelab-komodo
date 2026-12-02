@@ -86,36 +86,13 @@ entries:
     state: absent
     identifiers: {name: Komodo}
 
-  # Windmill is gone; absent deletes these, since dropping an entry leaves its object in place.
+  # Corum is shelved; absent deletes its client, and its policy bindings go with the application.
   - model: authentik_core.application
     state: absent
-    identifiers: {slug: windmill}
-  - model: authentik_providers_oauth2.oauth2provider
-    state: absent
-    identifiers: {name: Windmill}
-
-  # Corum
-  - model: authentik_providers_oauth2.oauth2provider
-    id: corum-provider
-    identifiers: {name: Corum}
-    attrs:
-      <<: *provider
-      client_id: corum
-      client_secret: !Env CORUM_OIDC_CLIENT_SECRET
-      redirect_uris:
-        - {matching_mode: strict, url: "https://corum.algebananazzzzz.com/auth/callback"}
-  - model: authentik_core.application
-    id: corum-app
     identifiers: {slug: corum}
-    attrs: {name: Corum, provider: !KeyOf corum-provider, meta_launch_url: "https://corum.algebananazzzzz.com", policy_engine_mode: any}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf corum-app, group: !Find [authentik_core.group, [name, admins]], order: 0}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf corum-app, group: !Find [authentik_core.group, [name, app-corum]], order: 1}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf corum-app, group: !Find [authentik_core.group, [name, members]], order: 2}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf corum-app, group: !Find [authentik_core.group, [name, guests]], order: 3}
+  - model: authentik_providers_oauth2.oauth2provider
+    state: absent
+    identifiers: {name: Corum}
 
   # Grafana logs in with its local admin; removing entries leaves objects behind, so these delete its old client.
   - model: authentik_core.application

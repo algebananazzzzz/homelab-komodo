@@ -51,7 +51,6 @@ services:
       # Blueprints read OIDC client secrets with !Env, and the worker applies blueprints.
       OUTLINE_OIDC_CLIENT_SECRET: ${OUTLINE_OIDC_CLIENT_SECRET:?}
       KANEO_OIDC_CLIENT_SECRET: ${KANEO_OIDC_CLIENT_SECRET:?}
-      CORUM_OIDC_CLIENT_SECRET: ${CORUM_OIDC_CLIENT_SECRET:?}
 
 volumes:
   data:
