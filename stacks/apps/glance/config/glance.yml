@@ -1,29 +1,54 @@
 # Served through the Cloudflare tunnel without a login, so it shows no personal or node data; private links only open on the tailnet.
 $include: shared/base.yml
 
-# Only the viewer's browser knows whether it is on the tailnet, so the Glance server cannot run this check.
-# A no-cors fetch rejects when a private name fails to resolve or connect, and resolves otherwise.
+# Only the viewer's browser knows whether it is on the tailnet, so the Glance server cannot check private sites.
+# Each data-site entry is drawn as the monitor widget draws a site, then checked from the browser: a no-cors fetch
+# rejects when a private name fails to resolve or connect, and resolves otherwise.
 document:
   head: |
     <script>
-      const privateHost = /\.internal\.algebananazzzzz\.com$/;
+      const statusIcons = {
+        up: '<svg fill="var(--color-positive)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" /></svg>',
+        down: '<svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" /></svg>',
+      };
+
+      function drawSite(site) {
+        site.className = 'monitor-site flex items-center gap-15';
+        const name = site.textContent.trim();
+        site.innerHTML =
+          '<img class="monitor-site-icon' + (site.hasAttribute('data-flat') ? ' flat-icon' : '') + '" alt="" loading="lazy">' +
+          '<div class="grow min-width-0">' +
+          '<a class="size-h3 color-highlight text-truncate block" target="_blank" rel="noreferrer"></a>' +
+          '<ul class="list-horizontal-text"><li>Checking</li></ul>' +
+          '</div>' +
+          '<div class="monitor-site-status-icon"></div>';
+        site.querySelector('img').src = site.dataset.icon;
+        const link = site.querySelector('a');
+        link.href = site.dataset.site;
+        link.textContent = name;
+        return site;
+      }
+
+      function checkSite(site) {
+        const status = site.querySelector('.list-horizontal-text');
+        const icon = site.querySelector('.monitor-site-status-icon');
+        const started = performance.now();
+        fetch(site.dataset.site, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(5000) })
+          .then(() => {
+            status.innerHTML = '<li>Reachable</li><li>' + Math.round(performance.now() - started) + 'ms</li>';
+            icon.innerHTML = statusIcons.up;
+          })
+          .catch(() => {
+            status.innerHTML = '<li class="color-negative">Tailnet only</li>';
+            icon.innerHTML = statusIcons.down;
+          });
+      }
+
       new MutationObserver((mutations, observer) => {
-        const links = [...document.querySelectorAll('a[href]')].filter((link) => privateHost.test(link.hostname));
-        if (!links.length) return;
+        const sites = document.querySelectorAll('[data-site]');
+        if (!sites.length) return;
         observer.disconnect();
-        for (const link of links) {
-          const status = link.closest('li')?.querySelector('.margin-bottom-5');
-          if (!status) continue;
-          fetch(link.href, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(5000) })
-            .then(() => {
-              status.textContent = 'Reachable';
-              status.className = 'margin-bottom-5 color-positive';
-            })
-            .catch(() => {
-              status.textContent = 'Not reachable, connect to Tailscale first';
-              status.className = 'margin-bottom-5 color-negative';
-            });
-        }
+        sites.forEach((site) => checkSite(drawSite(site)));
       }).observe(document.documentElement, { childList: true, subtree: true });
     </script>
 
@@ -53,70 +78,39 @@ pages:
                 url: https://${NTFY_HOSTNAME}
                 icon: di:ntfy
 
-          - type: bookmarks
-            title: Media
-            groups:
-              - links:
-                  - title: Jellyfin
-                    url: https://jellyfin.svc.internal.algebananazzzzz.com/web/
-                    description: Tailnet only
-                    icon: si:jellyfin
-                  - title: Jellyseerr
-                    url: https://jellyseerr.svc.internal.algebananazzzzz.com/login
-                    description: Tailnet only
-                    icon: di:jellyseerr
-                  - title: Radarr
-                    url: https://radarr.svc.internal.algebananazzzzz.com/radarr/
-                    description: Tailnet only
-                    icon: si:radarr
-                  - title: Sonarr
-                    url: https://sonarr.svc.internal.algebananazzzzz.com/sonarr/
-                    description: Tailnet only
-                    icon: si:sonarr
-                  - title: Lidarr
-                    url: https://lidarr.svc.internal.algebananazzzzz.com/lidarr/
-                    description: Tailnet only
-                    icon: di:lidarr
-                  - title: Bazarr
-                    url: https://bazarr.svc.internal.algebananazzzzz.com/bazarr
-                    description: Tailnet only
-                    icon: di:bazarr
-                  - title: Prowlarr
-                    url: https://prowlarr.svc.internal.algebananazzzzz.com/prowlarr/
-                    description: Tailnet only
-                    icon: di:prowlarr
+          # The html widget renders no frame of its own, so this repeats the one Glance draws around the Services monitor.
+          - type: html
+            source: |
+              <div class="widget widget-type-monitor">
+                <div class="widget-header"><h2 class="uppercase">Media</h2></div>
+                <div class="widget-content">
+              <ul class="dynamic-columns list-gap-20 list-with-separator">
+                <div data-site="https://jellyfin.svc.internal.algebananazzzzz.com/web/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/jellyfin.svg" data-flat>Jellyfin</div>
+                <div data-site="https://jellyseerr.svc.internal.algebananazzzzz.com/login" data-icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyseerr.svg">Jellyseerr</div>
+                <div data-site="https://radarr.svc.internal.algebananazzzzz.com/radarr/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/radarr.svg" data-flat>Radarr</div>
+                <div data-site="https://sonarr.svc.internal.algebananazzzzz.com/sonarr/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/sonarr.svg" data-flat>Sonarr</div>
+                <div data-site="https://lidarr.svc.internal.algebananazzzzz.com/lidarr/" data-icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg">Lidarr</div>
+                <div data-site="https://bazarr.svc.internal.algebananazzzzz.com/bazarr" data-icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bazarr.svg">Bazarr</div>
+                <div data-site="https://prowlarr.svc.internal.algebananazzzzz.com/prowlarr/" data-icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg">Prowlarr</div>
+              </ul>
+                </div>
+              </div>
 
-          - type: bookmarks
-            title: Management
-            groups:
-              - links:
-                  - title: Komodo
-                    url: https://komodo.mgmt.internal.algebananazzzzz.com
-                    description: Tailnet only
-                    icon: di:komodo
-                  - title: Pi-hole
-                    url: https://pihole.mgmt.internal.algebananazzzzz.com/admin/
-                    description: Tailnet only
-                    icon: si:pihole
-                  - title: Traefik
-                    url: https://traefik.mgmt.internal.algebananazzzzz.com/dashboard/
-                    description: Tailnet only
-                    icon: si:traefikproxy
-                  - title: Grafana
-                    url: https://grafana.mgmt.internal.algebananazzzzz.com
-                    description: Tailnet only
-                    icon: si:grafana
-                  - title: Prometheus
-                    url: https://prometheus.mgmt.internal.algebananazzzzz.com
-                    description: Tailnet only
-                    icon: si:prometheus
-                  - title: Alertmanager
-                    url: https://alertmanager.mgmt.internal.algebananazzzzz.com
-                    description: Tailnet only
-                    icon: si:prometheus
-                  - title: UGOS
-                    url: https://ugos.mgmt.internal.algebananazzzzz.com/
-                    description: Tailnet only
-                    icon: si:ubiquiti
+          - type: html
+            source: |
+              <div class="widget widget-type-monitor">
+                <div class="widget-header"><h2 class="uppercase">Management</h2></div>
+                <div class="widget-content">
+              <ul class="dynamic-columns list-gap-20 list-with-separator">
+                <div data-site="https://komodo.mgmt.internal.algebananazzzzz.com" data-icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/komodo.svg">Komodo</div>
+                <div data-site="https://pihole.mgmt.internal.algebananazzzzz.com/admin/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/pihole.svg" data-flat>Pi-hole</div>
+                <div data-site="https://traefik.mgmt.internal.algebananazzzzz.com/dashboard/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/traefikproxy.svg" data-flat>Traefik</div>
+                <div data-site="https://grafana.mgmt.internal.algebananazzzzz.com" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/grafana.svg" data-flat>Grafana</div>
+                <div data-site="https://prometheus.mgmt.internal.algebananazzzzz.com" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/prometheus.svg" data-flat>Prometheus</div>
+                <div data-site="https://alertmanager.mgmt.internal.algebananazzzzz.com" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/prometheus.svg" data-flat>Alertmanager</div>
+                <div data-site="https://ugos.mgmt.internal.algebananazzzzz.com/" data-icon="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/ubiquiti.svg" data-flat>UGOS</div>
+              </ul>
+                </div>
+              </div>
 
   - $include: shared/buses.yml
