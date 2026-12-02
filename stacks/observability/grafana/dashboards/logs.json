@@ -113,7 +113,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{host=~\"$host\", compose_project=~\"$project\"} |= \"$search\""
+          "expr": "{host=~\"$host\", compose_project=~\"$project\"} |= `$search`"
         }
       ],
       "options": {

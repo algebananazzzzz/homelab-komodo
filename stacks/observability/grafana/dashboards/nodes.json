@@ -282,7 +282,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance_name) (rate(node_network_receive_bytes_total{instance_name=~\"$host\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m]))",
+          "expr": "sum by (instance_name) (rate(node_network_receive_bytes_total{instance_name=~\"$host\", device!~\"lo|veth.*|docker.*|br-.*|vnet.*|virbr.*|tailscale.*\"}[5m]))",
           "legendFormat": "in {{instance_name}}"
         },
         {
@@ -291,7 +291,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance_name) (rate(node_network_transmit_bytes_total{instance_name=~\"$host\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m]))",
+          "expr": "sum by (instance_name) (rate(node_network_transmit_bytes_total{instance_name=~\"$host\", device!~\"lo|veth.*|docker.*|br-.*|vnet.*|virbr.*|tailscale.*\"}[5m]))",
           "legendFormat": "out {{instance_name}}"
         }
       ],
