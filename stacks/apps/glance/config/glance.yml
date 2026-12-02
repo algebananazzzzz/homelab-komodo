@@ -50,7 +50,6 @@ pages:
                 url: https://${AUTHENTIK_HOSTNAME}
                 icon: si:authentik
 
-          # The head script replaces each description with the result of its check.
           - type: bookmarks
             title: Media
             groups:

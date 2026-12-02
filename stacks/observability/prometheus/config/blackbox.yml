@@ -4,7 +4,6 @@ modules:
     timeout: 5s
     http:
       preferred_ip_protocol: ip4
-  # The VMs and the tailnet must get sso's lab address from Pi-hole, or OIDC token checks leave the lab.
   dns_pihole:
     prober: dns
     timeout: 5s
