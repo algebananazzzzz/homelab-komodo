@@ -43,7 +43,6 @@ entries:
       client_secret: !Env OUTLINE_OIDC_CLIENT_SECRET
       sub_mode: hashed_user_id
       issuer_mode: per_provider
-      # Komodo names users from the ID token alone; the other apps ignore the extra claims.
       include_claims_in_id_token: true
       redirect_uris:
         - {matching_mode: strict, url: "https://outline.algebananazzzzz.com/auth/oidc.callback"}
