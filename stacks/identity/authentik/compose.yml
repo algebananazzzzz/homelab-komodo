@@ -18,10 +18,6 @@ services:
       traefik.http.routers.authentik.rule: Host(`sso.algebananazzzzz.com`)
       traefik.http.routers.authentik.entrypoints: websecure,public
       traefik.http.services.authentik.loadbalancer.server.port: "9000"
-      traefik.http.routers.authentik-admin.rule: Host(`sso.algebananazzzzz.com`) && PathPrefix(`/if/admin/`)
-      traefik.http.routers.authentik-admin.entrypoints: public
-      traefik.http.routers.authentik-admin.priority: "1000"
-      traefik.http.routers.authentik-admin.service: noop@internal
     environment: &env
       AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?}
       AUTHENTIK_POSTGRESQL__HOST: ${DB_HOST:?}
