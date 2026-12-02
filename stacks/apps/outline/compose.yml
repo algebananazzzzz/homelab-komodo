@@ -1,29 +1,12 @@
 name: outline
 
 services:
-  register:
-    image: curlimages/curl:8.22.0
-    network_mode: host
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        for f in /consul/*.json; do
-          curl -sSf -X PUT --data-binary "@$$f" http://127.0.0.1:8500/v1/agent/service/register
-          echo "registered $$f"
-        done
-    volumes:
-      - ./consul:/consul:ro
-
   outline:
     container_name: outline
     image: outlinewiki/outline:1.10.1
-    depends_on:
-      register:
-        condition: service_completed_successfully
     environment:
-      DATABASE_URL: postgresql://admin:${POSTGRES_PASSWORD:?}@postgres.service.consul:5432/outline?schema=public
-      REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis.service.consul:6379/3
+      DATABASE_URL: postgresql://admin:${POSTGRES_PASSWORD:?}@${DB_HOST:?}:5432/outline?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD:?}@${DB_HOST:?}:6379/3
       SECRET_KEY: ${SECRET_KEY:?}
       UTILS_SECRET: ${UTILS_SECRET:?}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
@@ -47,14 +30,15 @@ services:
       SMTP_FROM_EMAIL: ${SMTP_USERNAME:?}
       # Port 587 upgrades to TLS with STARTTLS; SMTP_SECURE means implicit TLS on 465.
       SMTP_SECURE: "false"
-      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt
     ports:
       - "3001:3000/tcp"
     volumes:
       - outline-data:/var/lib/outline/data
-      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
     labels:
-      homelab.backup-volumes: "true"
+      traefik.enable: "true"
+      traefik.http.routers.outline.rule: Host(`outline.algebananazzzzz.com`)
+      traefik.http.routers.outline.entrypoints: websecure,public
+      traefik.http.services.outline.loadbalancer.server.port: "3000"
     restart: unless-stopped
 
 volumes:

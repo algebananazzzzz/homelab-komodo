@@ -8,57 +8,109 @@ rule_files:
 alerting:
   alertmanagers:
     - static_configs:
-        - targets: [10.10.10.20:9093]
+        - targets: [10.10.10.10:9093]
 
 scrape_configs:
-  # Everything registered in Consul with the prometheus.scrape=true tag.
-  - job_name: consul
-    consul_sd_configs:
-      - server: 10.10.10.20:8500
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*,prometheus\.scrape=true,.*
-        action: keep
-      - source_labels: [__meta_consul_tags]
-        regex: .*,prometheus\.path=([^,]+),.*
-        target_label: __metrics_path__
-      - source_labels: [__meta_consul_service]
-        target_label: job
-      - source_labels: [__meta_consul_node]
-        target_label: instance_name
-
-  # hv-01 runs no Consul agent, and only its host health is ours to watch; UGOS manages everything else on it.
+  # Only hv-01's host health is ours to watch; UGOS manages everything else on it.
   - job_name: node
     static_configs:
       - targets: [10.10.10.1:9100]
         labels: {instance_name: hv-01}
+      - targets: [10.10.10.10:9100]
+        labels: {instance_name: mgmt-01}
+      - targets: [10.10.20.30:9100]
+        labels: {instance_name: svc-apps-01}
+      - targets: [10.10.20.20:9100]
+        labels: {instance_name: svc-db-01}
 
-  # Probes the first Host(`...`) of every service Traefik routes from Consul.
+  - job_name: cadvisor
+    static_configs:
+      - targets: [10.10.10.10:8081]
+        labels: {instance_name: mgmt-01}
+      - targets: [10.10.20.30:8081]
+        labels: {instance_name: svc-apps-01}
+      - targets: [10.10.20.20:8081]
+        labels: {instance_name: svc-db-01}
+
+  - job_name: fluent-bit
+    metrics_path: /api/v2/metrics/prometheus
+    static_configs:
+      - targets: [10.10.10.10:2020]
+        labels: {instance_name: mgmt-01}
+      - targets: [10.10.20.30:2020]
+        labels: {instance_name: svc-apps-01}
+      - targets: [10.10.20.20:2020]
+        labels: {instance_name: svc-db-01}
+
+  - job_name: traefik
+    static_configs:
+      - targets: [10.10.10.10:8082]
+        labels: {instance_name: mgmt-01}
+      - targets: [10.10.20.30:8082]
+        labels: {instance_name: svc-apps-01}
+
+  - job_name: authentik-metrics
+    static_configs:
+      - targets: [10.10.20.30:9300]
+        labels: {instance_name: svc-apps-01}
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets: [10.10.20.20:9187]
+        labels: {instance_name: svc-db-01}
+
+  - job_name: redis-exporter
+    static_configs:
+      - targets: [10.10.20.20:9121]
+        labels: {instance_name: svc-db-01}
+
+  - job_name: prometheus
+    static_configs:
+      - targets: [10.10.10.10:9090]
+        labels: {instance_name: mgmt-01}
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: [10.10.10.10:9093]
+        labels: {instance_name: mgmt-01}
+
+  - job_name: loki
+    static_configs:
+      - targets: [10.10.10.10:3100]
+        labels: {instance_name: mgmt-01}
+
+  - job_name: grafana
+    static_configs:
+      - targets: [10.10.10.10:3000]
+        labels: {instance_name: mgmt-01}
+
+  # `service` matches the Traefik service name, so ServiceDown can mute that service's error and latency alerts.
+  # instance_name is the node running the service, so HostDown there mutes its ServiceDown.
+  # Prometheus and Alertmanager sit behind basic auth, so a probe of them would only see 401.
   - job_name: blackbox
     metrics_path: /probe
     params:
       module: [http_2xx]
-    consul_sd_configs:
-      - server: 10.10.10.20:8500
+    static_configs:
+      - targets: [https://outline.algebananazzzzz.com]
+        labels: {service: outline, instance_name: svc-apps-01}
+      - targets: [https://kaneo.algebananazzzzz.com]
+        labels: {service: kaneo, instance_name: svc-apps-01}
+      - targets: [https://sso.algebananazzzzz.com]
+        labels: {service: authentik, instance_name: svc-apps-01}
+      - targets: [https://glance.algebananazzzzz.com]
+        labels: {service: glance, instance_name: svc-apps-01}
+      - targets: [https://ntfy.home.algebananazzzzz.com]
+        labels: {service: ntfy, instance_name: svc-apps-01}
+      - targets: [https://grafana.ops.algebananazzzzz.com]
+        labels: {service: grafana, instance_name: mgmt-01}
+      - targets: [https://komodo.ops.algebananazzzzz.com]
+        labels: {service: komodo, instance_name: mgmt-01}
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*,traefik\.http\.routers\.[^.]+\.rule=Host\(`([^`]+)`\).*
+      - source_labels: [__address__]
         target_label: __param_target
-        replacement: https://$1
-      - source_labels: [__param_target]
-        regex: .+
-        action: keep
-      # A service whose / is not meant to answer 2xx opts out with this tag.
-      - source_labels: [__meta_consul_tags]
-        regex: .*,prometheus\.probe=false,.*
-        action: drop
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service]
-        target_label: service
-      # Lets HostDown on the node running the service mute its ServiceDown.
-      - source_labels: [__meta_consul_node]
-        target_label: instance_name
       - target_label: __address__
         replacement: blackbox:9115
 
@@ -76,13 +128,3 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: blackbox:9115
-
-  - job_name: consul-exporter
-    static_configs:
-      - targets: [consul-exporter:9107]
-        labels: {instance_name: mgmt-obs-01}
-    # A health check belongs to the node it runs on, so HostDown there mutes it.
-    metric_relabel_configs:
-      - source_labels: [node]
-        regex: (.+)
-        target_label: instance_name

@@ -1,26 +1,9 @@
 name: redis
 
 services:
-  register:
-    image: curlimages/curl:8.22.0
-    network_mode: host
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        for f in /consul/*.json; do
-          curl -sSf -X PUT --data-binary "@$$f" http://127.0.0.1:8500/v1/agent/service/register
-          echo "registered $$f"
-        done
-    volumes:
-      - ./consul:/consul:ro
-
   redis:
     container_name: redis
     image: redis:8.10.2
-    depends_on:
-      register:
-        condition: service_completed_successfully
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD:?}"]
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD:?}

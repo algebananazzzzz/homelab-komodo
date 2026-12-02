@@ -43,7 +43,7 @@ ruler:
     local:
       directory: /etc/loki/rules
   rule_path: /loki/ruler
-  alertmanager_url: http://10.10.10.20:9093
+  alertmanager_url: http://10.10.10.10:9093
   enable_api: true
 
 analytics:

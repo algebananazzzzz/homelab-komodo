@@ -1,39 +1,28 @@
 name: prometheus
 
 services:
-  register:
-    image: curlimages/curl:8.22.0
-    network_mode: host
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        for f in /consul/*.json; do
-          curl -sSf -X PUT --data-binary "@$$f" http://127.0.0.1:8500/v1/agent/service/register
-          echo "registered $$f"
-        done
-    volumes:
-      - ./consul:/consul:ro
-
   prometheus:
     container_name: prometheus
     image: prom/prometheus:v3.13.4
-    depends_on:
-      register:
-        condition: service_completed_successfully
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=7d
       - --storage.tsdb.retention.size=5GB
       - --storage.tsdb.wal-compression
-      - --web.external-url=https://prometheus.ops.home.arpa
+      - --web.external-url=https://prometheus.ops.algebananazzzzz.com
     ports:
       - "9090:9090/tcp"
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./rules:/etc/prometheus/rules:ro
       - data:/prometheus
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.prometheus.rule: Host(`prometheus.ops.algebananazzzzz.com`)
+      traefik.http.routers.prometheus.entrypoints: websecure
+      traefik.http.routers.prometheus.middlewares: admin-auth@file
+      traefik.http.services.prometheus.loadbalancer.server.port: "9090"
     restart: unless-stopped
 
   blackbox:
@@ -43,15 +32,6 @@ services:
       - --config.file=/etc/blackbox/blackbox.yml
     volumes:
       - ./config/blackbox.yml:/etc/blackbox/blackbox.yml:ro
-      # Ansible's internal_ca role adds the homelab CA to the host bundle.
-      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
-    restart: unless-stopped
-
-  consul-exporter:
-    container_name: consul-exporter
-    image: prom/consul-exporter:v0.13.0
-    command:
-      - --consul.server=10.10.10.20:8500
     restart: unless-stopped
 
 volumes:

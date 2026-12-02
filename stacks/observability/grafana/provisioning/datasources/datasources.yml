@@ -9,7 +9,7 @@ datasources:
   - name: Prometheus
     uid: prometheus
     type: prometheus
-    url: http://10.10.10.20:9090
+    url: http://10.10.10.10:9090
     isDefault: true
     jsonData:
       timeInterval: 15s
@@ -17,11 +17,11 @@ datasources:
   - name: Loki
     uid: loki
     type: loki
-    url: http://10.10.10.20:3100
+    url: http://10.10.10.10:3100
 
   - name: Alertmanager
     uid: alertmanager
     type: alertmanager
-    url: http://10.10.10.20:9093
+    url: http://10.10.10.10:9093
     jsonData:
       implementation: prometheus

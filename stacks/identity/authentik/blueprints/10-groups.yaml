@@ -12,13 +12,13 @@ entries:
   - model: authentik_core.group
     identifiers: {name: guests}
     attrs: {is_superuser: false}
-  - model: authentik_core.group
-    identifiers: {name: app-komodo}
-    attrs: {is_superuser: false}
-  # Windmill is gone; absent deletes the group, since dropping an entry leaves its object in place.
+  # Windmill and Komodo no longer log in through Authentik; absent deletes their groups, since dropping an entry leaves its object in place.
   - model: authentik_core.group
     state: absent
     identifiers: {name: app-windmill}
+  - model: authentik_core.group
+    state: absent
+    identifiers: {name: app-komodo}
   - model: authentik_core.group
     identifiers: {name: app-outline}
     attrs: {is_superuser: false}

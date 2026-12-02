@@ -9,32 +9,23 @@ x-authentik: &authentik
     - data:/data
 
 services:
-  register:
-    image: curlimages/curl:8.22.0
-    network_mode: host
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        for f in /consul/*.json; do
-          curl -sSf -X PUT --data-binary "@$$f" http://127.0.0.1:8500/v1/agent/service/register
-          echo "registered $$f"
-        done
-    volumes:
-      - ./consul:/consul:ro
-
   server:
     <<: *authentik
     container_name: authentik
     command: server
     labels:
-      homelab.backup-volumes: "true"
-    depends_on:
-      register:
-        condition: service_completed_successfully
+      traefik.enable: "true"
+      traefik.http.routers.authentik.rule: Host(`sso.algebananazzzzz.com`)
+      traefik.http.routers.authentik.entrypoints: websecure,public
+      traefik.http.services.authentik.loadbalancer.server.port: "9000"
+      # Keeps the admin interface off the internet; the tailnet still reaches it through websecure.
+      traefik.http.routers.authentik-admin.rule: Host(`sso.algebananazzzzz.com`) && PathPrefix(`/if/admin/`)
+      traefik.http.routers.authentik-admin.entrypoints: public
+      traefik.http.routers.authentik-admin.priority: "1000"
+      traefik.http.routers.authentik-admin.service: noop@internal
     environment: &env
       AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?}
-      AUTHENTIK_POSTGRESQL__HOST: postgres.service.consul
+      AUTHENTIK_POSTGRESQL__HOST: ${DB_HOST:?}
       AUTHENTIK_POSTGRESQL__NAME: authentik
       AUTHENTIK_POSTGRESQL__USER: admin
       AUTHENTIK_POSTGRESQL__PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?}
@@ -65,7 +56,6 @@ services:
       # Blueprints read OIDC client secrets with !Env, and the worker applies blueprints.
       OUTLINE_OIDC_CLIENT_SECRET: ${OUTLINE_OIDC_CLIENT_SECRET:?}
       KANEO_OIDC_CLIENT_SECRET: ${KANEO_OIDC_CLIENT_SECRET:?}
-      KOMODO_OIDC_CLIENT_SECRET: ${KOMODO_OIDC_CLIENT_SECRET:?}
       CORUM_OIDC_CLIENT_SECRET: ${CORUM_OIDC_CLIENT_SECRET:?}
 
 volumes:

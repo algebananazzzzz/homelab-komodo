@@ -1,18 +1,17 @@
 [[stack]]
 name = "glance"
-description = "Dashboards at home.arpa and glance.algebananazzzzz.com."
+description = "Start page at glance.algebananazzzzz.com."
 tags = ["apps", "homelab-komodo"]
 deploy = true
 
 [stack.config]
-server = "mgmt-01"
+server = "svc-apps-01"
 repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/apps/glance"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["config/glance.yml", "config/public.yml", "config/shared/base.yml", "config/shared/buses.yml", "config/shared/monitoring.yml", "config/shared/nodes.yml", "config/shared/sidebar.yml", "consul/glance.json", "consul/glance-public.json"]
+config_files = ["config/glance.yml", "config/shared/base.yml", "config/shared/buses.yml", "config/shared/sidebar.yml"]
 extra_args = ["--force-recreate"]
 
 [[stack]]
@@ -27,20 +26,18 @@ repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/apps/kaneo"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
+DB_HOST='svc-db-01.home.arpa'
 POSTGRES_PASSWORD='[[POSTGRES_ADMIN_PASSWORD]]'
 AUTH_SECRET='[[KANEO_AUTH_SECRET]]'
 OIDC_CLIENT_SECRET='[[KANEO_OIDC_CLIENT_SECRET]]'
 NOTIFICATION_SECRET_KEY='[[KANEO_NOTIFICATION_SECRET_KEY]]'
 """
-# A sync redeploys a stack only when a listed file changes, so every file the stack reads is listed.
-config_files = ["consul/kaneo.json"]
 
 [[stack]]
 name = "ntfy"
-description = "Push notifications at ntfy.algebananazzzzz.com."
+description = "Push notifications at ntfy.home.algebananazzzzz.com."
 tags = ["apps", "homelab-komodo"]
 deploy = true
 
@@ -50,7 +47,6 @@ repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/apps/ntfy"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
 ADMIN_USERNAME='[[ADMIN_USERNAME]]'
@@ -58,8 +54,6 @@ ADMIN_PASSWORD_BCRYPT='[[ADMIN_PASSWORD_BCRYPT]]'
 NTFY_KANEO_TOKEN='[[NTFY_KANEO_TOKEN]]'
 NTFY_ALERTMANAGER_TOKEN='[[NTFY_ALERTMANAGER_TOKEN]]'
 """
-# A sync redeploys a stack only when a listed file changes, so every file the stack reads is listed.
-config_files = ["consul/ntfy.json"]
 
 [[stack]]
 name = "outline"
@@ -73,9 +67,9 @@ repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/apps/outline"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
+DB_HOST='svc-db-01.home.arpa'
 POSTGRES_PASSWORD='[[POSTGRES_ADMIN_PASSWORD]]'
 REDIS_PASSWORD='[[REDIS_DEFAULT_PASSWORD]]'
 SECRET_KEY='[[OUTLINE_SECRET_KEY]]'
@@ -86,5 +80,3 @@ SMTP_PORT='[[SMTP_PORT]]'
 SMTP_USERNAME='[[SMTP_USERNAME]]'
 SMTP_PASSWORD='[[SMTP_PASSWORD]]'
 """
-# A sync redeploys a stack only when a listed file changes, so every file the stack reads is listed.
-config_files = ["consul/outline.json"]

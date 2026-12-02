@@ -1,39 +1,37 @@
 [[stack]]
 name = "prometheus"
-description = "Metrics, probes, and alert rules at prometheus.ops.home.arpa."
+description = "Metrics, probes, and alert rules at prometheus.ops.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 
 [stack.config]
-server = "mgmt-obs-01"
+server = "mgmt-01"
 repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/observability/prometheus"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["config/prometheus.yml", "config/blackbox.yml", "consul/prometheus.json", "rules/recording.yml", "rules/symptoms.yml", "rules/hosts.yml", "rules/containers.yml", "rules/dependencies.yml", "rules/pipeline.yml", "rules/backups.yml"]
+config_files = ["config/prometheus.yml", "config/blackbox.yml", "rules/recording.yml", "rules/symptoms.yml", "rules/hosts.yml", "rules/containers.yml", "rules/dependencies.yml", "rules/pipeline.yml"]
 extra_args = ["--force-recreate"]
 
 [[stack]]
 name = "alertmanager"
-description = "Routes alerts to ntfy, at alertmanager.ops.home.arpa."
+description = "Routes alerts to ntfy, at alertmanager.ops.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 
 [stack.config]
-server = "mgmt-obs-01"
+server = "mgmt-01"
 repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/observability/alertmanager"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
 NTFY_TOKEN='[[NTFY_ALERTMANAGER_TOKEN]]'
 """
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["config/alertmanager.yml", "consul/alertmanager.json"]
+config_files = ["config/alertmanager.yml"]
 extra_args = ["--force-recreate"]
 
 [[stack]]
@@ -43,33 +41,31 @@ tags = ["observability", "homelab-komodo"]
 deploy = true
 
 [stack.config]
-server = "mgmt-obs-01"
+server = "mgmt-01"
 repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/observability/loki"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["config/loki.yml", "rules/fake/logs.yml", "consul/loki.json"]
+config_files = ["config/loki.yml", "rules/fake/logs.yml"]
 extra_args = ["--force-recreate"]
 
 [[stack]]
 name = "grafana"
-description = "Dashboards and Explore at grafana.ops.home.arpa."
+description = "Dashboards and Explore at grafana.ops.algebananazzzzz.com."
 tags = ["observability", "homelab-komodo"]
 deploy = true
 
 [stack.config]
-server = "mgmt-obs-01"
+server = "mgmt-01"
 repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/observability/grafana"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
 GRAFANA_ADMIN_PASSWORD='[[GRAFANA_ADMIN_PASSWORD]]'
 """
 # Compose does not see bind-mounted config change, so a config edit must recreate the containers to take effect.
-config_files = ["consul/grafana.json", "provisioning/datasources/datasources.yml", "provisioning/dashboards/dashboards.yml", "dashboards/overview.json", "dashboards/logs.json", "dashboards/pipeline.json", "dashboards/node-exporter-full.json", "dashboards/cadvisor.json", "dashboards/postgres.json", "dashboards/redis.json"]
+config_files = ["provisioning/datasources/datasources.yml", "provisioning/dashboards/dashboards.yml", "dashboards/overview.json", "dashboards/logs.json", "dashboards/pipeline.json", "dashboards/node-exporter-full.json", "dashboards/cadvisor.json", "dashboards/postgres.json", "dashboards/redis.json"]
 extra_args = ["--force-recreate"]

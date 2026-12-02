@@ -25,11 +25,11 @@ tests:
   # outline: 10 of 100 requests/15s fail (10%); kaneo: none fail.
   - interval: 15s
     input_series:
-      - series: 'traefik_service_requests_total{service="outline@consulcatalog",code="200"}'
+      - series: 'traefik_service_requests_total{service="outline@docker",code="200"}'
         values: '0+90x80'
-      - series: 'traefik_service_requests_total{service="outline@consulcatalog",code="502"}'
+      - series: 'traefik_service_requests_total{service="outline@docker",code="502"}'
         values: '0+10x80'
-      - series: 'traefik_service_requests_total{service="kaneo@consulcatalog",code="200"}'
+      - series: 'traefik_service_requests_total{service="kaneo@docker",code="200"}'
         values: '0+100x80'
     alert_rule_test:
       - eval_time: 4m
@@ -55,28 +55,28 @@ tests:
   # outline: every request takes 2.5-5s; kaneo: every request is under 0.1s.
   - interval: 15s
     input_series:
-      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@consulcatalog",protocol="http",le="0.1"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@docker",protocol="http",le="0.1"}'
         values: '0x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@consulcatalog",protocol="http",le="2.5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@docker",protocol="http",le="2.5"}'
         values: '0x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@consulcatalog",protocol="http",le="5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@docker",protocol="http",le="5"}'
         values: '0+10x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@consulcatalog",protocol="http",le="+Inf"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="outline@docker",protocol="http",le="+Inf"}'
         values: '0+10x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@consulcatalog",protocol="http",le="0.1"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@docker",protocol="http",le="0.1"}'
         values: '0+10x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@consulcatalog",protocol="http",le="2.5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@docker",protocol="http",le="2.5"}'
         values: '0+10x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@consulcatalog",protocol="http",le="5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@docker",protocol="http",le="5"}'
         values: '0+10x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@consulcatalog",protocol="http",le="+Inf"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="kaneo@docker",protocol="http",le="+Inf"}'
         values: '0+10x60'
       # ntfy's phone connections are websockets that stay open; their lifetime is not latency.
-      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@consulcatalog",protocol="websocket",le="2.5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@docker",protocol="websocket",le="2.5"}'
         values: '0x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@consulcatalog",protocol="websocket",le="5"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@docker",protocol="websocket",le="5"}'
         values: '0x60'
-      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@consulcatalog",protocol="websocket",le="+Inf"}'
+      - series: 'traefik_service_request_duration_seconds_bucket{service="ntfy@docker",protocol="websocket",le="+Inf"}'
         values: '0+10x60'
     alert_rule_test:
       - eval_time: 8m
@@ -94,9 +94,9 @@ tests:
   # A redeploy: authentik answers 15 502s within one minute at low traffic, then recovers.
   - interval: 15s
     input_series:
-      - series: 'traefik_service_requests_total{service="authentik@consulcatalog",code="200"}'
+      - series: 'traefik_service_requests_total{service="authentik@docker",code="200"}'
         values: '0+4x240'
-      - series: 'traefik_service_requests_total{service="authentik@consulcatalog",code="502"}'
+      - series: 'traefik_service_requests_total{service="authentik@docker",code="502"}'
         values: '0x20 4 8 12 15x236'
     alert_rule_test:
       - eval_time: 9m

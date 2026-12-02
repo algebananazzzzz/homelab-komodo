@@ -27,15 +27,6 @@ groups:
           summary: "Redis is using {{ $value | humanize1024 }}B of memory"
           description: "Redis memory has stayed above 1 GiB for 5 minutes. It runs with noeviction, so it keeps growing until the host runs out."
           runbook_url: https://outline.algebananazzzzz.com/collection/runbooks
-      - alert: ConsulCheckFailing
-        expr: consul_health_service_status{status="critical"} == 1
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Consul health check for {{ $labels.service_name }} on {{ $labels.node }} is failing"
-          description: "Consul's own health check for {{ $labels.service_name }} has been critical for 5 minutes."
-          runbook_url: https://outline.algebananazzzzz.com/collection/runbooks
       - alert: CertExpiringSoon
         expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
         labels:

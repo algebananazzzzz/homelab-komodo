@@ -16,10 +16,6 @@ tests:
         values: '0x10'
       - series: 'redis_memory_used_bytes{instance_name="svc-db-01"}'
         values: '2147483648x10'
-      - series: 'consul_health_service_status{node="svc-apps-01",service_name="outline",status="critical"}'
-        values: '1x10'
-      - series: 'consul_health_service_status{node="svc-apps-01",service_name="kaneo",status="critical"}'
-        values: '0x10'
     alert_rule_test:
       - eval_time: 2m
         alertname: PostgresConnectionsHigh
@@ -47,14 +43,6 @@ tests:
             exp_annotations:
               summary: "Redis is using 2GiB of memory"
               description: "Redis memory has stayed above 1 GiB for 5 minutes. It runs with noeviction, so it keeps growing until the host runs out."
-              runbook_url: https://outline.algebananazzzzz.com/collection/runbooks
-      - eval_time: 6m
-        alertname: ConsulCheckFailing
-        exp_alerts:
-          - exp_labels: {severity: warning, node: svc-apps-01, service_name: outline, status: critical}
-            exp_annotations:
-              summary: "Consul health check for outline on svc-apps-01 is failing"
-              description: "Consul's own health check for outline has been critical for 5 minutes."
               runbook_url: https://outline.algebananazzzzz.com/collection/runbooks
 
   # Test time starts at 0, so expiry timestamps are seconds from the start: 10 days, 2 days, and 60 days.

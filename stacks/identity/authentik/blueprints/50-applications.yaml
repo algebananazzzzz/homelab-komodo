@@ -79,24 +79,13 @@ entries:
   - model: authentik_policies.policybinding
     identifiers: {target: !KeyOf kaneo-app, group: !Find [authentik_core.group, [name, members]], order: 2}
 
-  # Komodo
-  - model: authentik_providers_oauth2.oauth2provider
-    id: komodo-provider
-    identifiers: {name: Komodo}
-    attrs:
-      <<: *provider
-      client_id: komodo
-      client_secret: !Env KOMODO_OIDC_CLIENT_SECRET
-      redirect_uris:
-        - {matching_mode: strict, url: "https://komodo.ops.home.arpa/auth/oidc/callback"}
+  # Komodo logs in with its local admin so it works while Authentik is down; absent deletes its old client.
   - model: authentik_core.application
-    id: komodo-app
+    state: absent
     identifiers: {slug: komodo}
-    attrs: {name: Komodo, provider: !KeyOf komodo-provider, meta_launch_url: "https://komodo.ops.home.arpa", policy_engine_mode: any}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf komodo-app, group: !Find [authentik_core.group, [name, admins]], order: 0}
-  - model: authentik_policies.policybinding
-    identifiers: {target: !KeyOf komodo-app, group: !Find [authentik_core.group, [name, app-komodo]], order: 1}
+  - model: authentik_providers_oauth2.oauth2provider
+    state: absent
+    identifiers: {name: Komodo}
 
   # Windmill is gone; absent deletes these, since dropping an entry leaves its object in place.
   - model: authentik_core.application
@@ -129,7 +118,7 @@ entries:
   - model: authentik_policies.policybinding
     identifiers: {target: !KeyOf corum-app, group: !Find [authentik_core.group, [name, guests]], order: 3}
 
-  # Grafana signs everyone in anonymously; removing entries leaves objects behind, so these delete its old client.
+  # Grafana logs in with its local admin; removing entries leaves objects behind, so these delete its old client.
   - model: authentik_core.application
     state: absent
     identifiers: {slug: grafana}

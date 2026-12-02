@@ -10,9 +10,9 @@ repo = "algebananazzzzz/homelab-komodo"
 branch = "main"
 run_directory = "stacks/identity/authentik"
 file_paths = ["compose.yml"]
-ignore_services = ["register"]
 # Single quotes keep Compose from expanding a `$` inside a value.
 environment = """
+DB_HOST='svc-db-01.home.arpa'
 AUTHENTIK_SECRET_KEY='[[AUTHENTIK_SECRET_KEY]]'
 SMTP_HOST='[[SMTP_HOST]]'
 SMTP_PORT='[[SMTP_PORT]]'
@@ -21,9 +21,8 @@ SMTP_PASSWORD='[[SMTP_PASSWORD]]'
 POSTGRES_ADMIN_PASSWORD='[[POSTGRES_ADMIN_PASSWORD]]'
 OUTLINE_OIDC_CLIENT_SECRET='[[OUTLINE_OIDC_CLIENT_SECRET]]'
 KANEO_OIDC_CLIENT_SECRET='[[KANEO_OIDC_CLIENT_SECRET]]'
-KOMODO_OIDC_CLIENT_SECRET='[[KOMODO_OIDC_CLIENT_SECRET]]'
 CORUM_OIDC_CLIENT_SECRET='[[CORUM_OIDC_CLIENT_SECRET]]'
 """
 # Blueprints are re-read on restart, and Compose does not see a bind-mounted file change, so every deploy recreates.
-config_files = ["consul/authentik.json", "consul/authentik-metrics.json", "blueprints/10-groups.yaml", "blueprints/20-authentication.yaml", "blueprints/30-recovery.yaml", "blueprints/40-enrollment.yaml", "blueprints/50-applications.yaml"]
+config_files = ["blueprints/10-groups.yaml", "blueprints/20-authentication.yaml", "blueprints/30-recovery.yaml", "blueprints/40-enrollment.yaml", "blueprints/50-applications.yaml"]
 extra_args = ["--force-recreate"]

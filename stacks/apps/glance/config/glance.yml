@@ -1,4 +1,31 @@
+# Served through the Cloudflare tunnel without a login, so it shows no personal or node data; private links only open on the tailnet.
 $include: shared/base.yml
+
+# Only the viewer's browser knows whether it is on the tailnet, so the Glance server cannot run this check.
+# A no-cors fetch rejects when a private name fails to resolve or connect, and resolves otherwise.
+document:
+  head: |
+    <script>
+      const privateHost = /\.(home|ops)\.algebananazzzzz\.com$/;
+      new MutationObserver((mutations, observer) => {
+        const links = [...document.querySelectorAll('a[href]')].filter((link) => privateHost.test(link.hostname));
+        if (!links.length) return;
+        observer.disconnect();
+        for (const link of links) {
+          const status = link.closest('li')?.querySelector('.margin-bottom-5');
+          if (!status) continue;
+          fetch(link.href, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(5000) })
+            .then(() => {
+              status.textContent = 'Reachable';
+              status.className = 'margin-bottom-5 color-positive';
+            })
+            .catch(() => {
+              status.textContent = 'Not reachable, connect to Tailscale first';
+              status.className = 'margin-bottom-5 color-negative';
+            });
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    </script>
 
 pages:
   - name: Home
@@ -23,64 +50,75 @@ pages:
                 url: https://${AUTHENTIK_HOSTNAME}
                 icon: si:authentik
 
-          - type: monitor
+          # The head script replaces each description with the result of its check.
+          - type: bookmarks
             title: Media
-            cache: 30s
-            sites:
-              - title: Jellyfin
-                url: https://jellyfin.media.home.arpa/web/
-                check-url: http://10.10.10.1:8096/web/
-                icon: si:jellyfin
-              - title: Jellyseerr
-                url: https://jellyseerr.media.home.arpa/login
-                check-url: http://10.10.10.1:5055/login
-                icon: di:jellyseerr
-              - title: Radarr
-                url: https://radarr.media.home.arpa/radarr/
-                check-url: http://10.10.10.1:7878/radarr/
-                icon: si:radarr
-              - title: Sonarr
-                url: https://sonarr.media.home.arpa/sonarr/
-                check-url: http://10.10.10.1:8989/sonarr/
-                icon: si:sonarr
-              - title: Lidarr
-                url: https://lidarr.media.home.arpa/lidarr/
-                check-url: http://10.10.10.1:8686/lidarr/
-                icon: di:lidarr
-              - title: Bazarr
-                url: https://bazarr.media.home.arpa/bazarr
-                check-url: http://10.10.10.1:6767/bazarr
-                icon: di:bazarr
-              - title: Prowlarr
-                url: https://prowlarr.media.home.arpa/prowlarr/
-                check-url: http://10.10.10.1:9696/prowlarr/
-                icon: di:prowlarr
+            groups:
+              - links:
+                  - title: Jellyfin
+                    url: https://jellyfin.home.algebananazzzzz.com/web/
+                    description: Tailnet only
+                    icon: si:jellyfin
+                  - title: Jellyseerr
+                    url: https://jellyseerr.home.algebananazzzzz.com/login
+                    description: Tailnet only
+                    icon: di:jellyseerr
+                  - title: Radarr
+                    url: https://radarr.home.algebananazzzzz.com/radarr/
+                    description: Tailnet only
+                    icon: si:radarr
+                  - title: Sonarr
+                    url: https://sonarr.home.algebananazzzzz.com/sonarr/
+                    description: Tailnet only
+                    icon: si:sonarr
+                  - title: Lidarr
+                    url: https://lidarr.home.algebananazzzzz.com/lidarr/
+                    description: Tailnet only
+                    icon: di:lidarr
+                  - title: Bazarr
+                    url: https://bazarr.home.algebananazzzzz.com/bazarr
+                    description: Tailnet only
+                    icon: di:bazarr
+                  - title: Prowlarr
+                    url: https://prowlarr.home.algebananazzzzz.com/prowlarr/
+                    description: Tailnet only
+                    icon: di:prowlarr
 
-          - type: monitor
+          - type: bookmarks
             title: Management
-            cache: 30s
-            sites:
-              - title: Pi-hole
-                url: https://pihole.ops.home.arpa/admin/
-                icon: si:pihole
-              - title: Traefik
-                url: https://traefik.ops.home.arpa/dashboard/
-                icon: si:traefikproxy
-              - title: Consul
-                url: https://consul.ops.home.arpa/ui/
-                icon: si:consul
-              - title: Komodo
-                url: https://komodo.ops.home.arpa
-                icon: di:komodo
-              - title: Prometheus
-                url: https://prometheus.ops.home.arpa
-                icon: si:prometheus
-              - title: UGOS
-                url: https://ugos.ops.home.arpa/
-                icon: si:ubiquiti
-
-          - $include: shared/nodes.yml
+            groups:
+              - links:
+                  - title: Komodo
+                    url: https://komodo.ops.algebananazzzzz.com
+                    description: Tailnet only
+                    icon: di:komodo
+                  - title: Pi-hole
+                    url: https://pihole.ops.algebananazzzzz.com/admin/
+                    description: Tailnet only
+                    icon: si:pihole
+                  - title: Traefik
+                    url: https://traefik.ops.algebananazzzzz.com/dashboard/
+                    description: Tailnet only
+                    icon: si:traefikproxy
+                  - title: Grafana
+                    url: https://grafana.ops.algebananazzzzz.com
+                    description: Tailnet only
+                    icon: si:grafana
+                  - title: Prometheus
+                    url: https://prometheus.ops.algebananazzzzz.com
+                    description: Tailnet only
+                    icon: si:prometheus
+                  - title: Alertmanager
+                    url: https://alertmanager.ops.algebananazzzzz.com
+                    description: Tailnet only
+                    icon: si:prometheus
+                  - title: UGOS
+                    url: https://ugos.ops.algebananazzzzz.com/
+                    description: Tailnet only
+                    icon: si:ubiquiti
+                  - title: ntfy
+                    url: https://ntfy.home.algebananazzzzz.com
+                    description: Tailnet only
+                    icon: di:ntfy
 
   - $include: shared/buses.yml
-
-  - $include: shared/monitoring.yml

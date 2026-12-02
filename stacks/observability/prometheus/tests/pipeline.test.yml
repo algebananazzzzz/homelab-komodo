@@ -16,7 +16,7 @@ tests:
         values: '0x10'
       - series: 'fluentbit_output_retries_failed_total{instance_name="svc-db-01",name="loki.0"}'
         values: '0x10'
-      - series: 'alertmanager_notifications_failed_total{instance_name="mgmt-obs-01",integration="webhook"}'
+      - series: 'alertmanager_notifications_failed_total{instance_name="mgmt-01",integration="webhook"}'
         values: '0 0 0 2 2 2 2 2 2 2 2'
     alert_rule_test:
       - eval_time: 3m
@@ -41,7 +41,7 @@ tests:
       - eval_time: 5m
         alertname: AlertmanagerNotificationsFailing
         exp_alerts:
-          - exp_labels: {severity: warning, instance_name: mgmt-obs-01, integration: webhook}
+          - exp_labels: {severity: warning, instance_name: mgmt-01, integration: webhook}
             exp_annotations:
               summary: "Alertmanager failed to deliver to webhook"
               description: "Alertmanager could not deliver notifications through webhook in the last 10 minutes, so this alert may not reach you either."

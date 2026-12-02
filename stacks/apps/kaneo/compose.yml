@@ -1,28 +1,11 @@
 name: kaneo
 
 services:
-  register:
-    image: curlimages/curl:8.22.0
-    network_mode: host
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        for f in /consul/*.json; do
-          curl -sSf -X PUT --data-binary "@$$f" http://127.0.0.1:8500/v1/agent/service/register
-          echo "registered $$f"
-        done
-    volumes:
-      - ./consul:/consul:ro
-
   kaneo:
     container_name: kaneo
     image: ghcr.io/usekaneo/kaneo:2.26.0
-    depends_on:
-      register:
-        condition: service_completed_successfully
     environment:
-      DATABASE_URL: postgresql://admin:${POSTGRES_PASSWORD:?}@postgres.service.consul:5432/kaneo
+      DATABASE_URL: postgresql://admin:${POSTGRES_PASSWORD:?}@${DB_HOST:?}:5432/kaneo
       AUTH_SECRET: ${AUTH_SECRET:?}
       CUSTOM_OAUTH_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
       NOTIFICATION_SECRET_ENCRYPTION_KEY: ${NOTIFICATION_SECRET_KEY:?}
@@ -35,10 +18,12 @@ services:
       CUSTOM_OAUTH_SCOPES: openid,profile,email
       DISABLE_PASSWORD_REGISTRATION: "true"
       DISABLE_LOGIN_FORM: "true"
-      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt
       KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS: "true"
     ports:
       - "5173:5173/tcp"
-    volumes:
-      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.kaneo.rule: Host(`kaneo.algebananazzzzz.com`)
+      traefik.http.routers.kaneo.entrypoints: websecure,public
+      traefik.http.services.kaneo.loadbalancer.server.port: "5173"
     restart: unless-stopped
