@@ -64,6 +64,11 @@ scrape_configs:
       - targets: [10.10.20.20:9121]
         labels: {instance_name: svc-db-01}
 
+  - job_name: mysql-exporter
+    static_configs:
+      - targets: [10.10.20.20:9104]
+        labels: {instance_name: svc-db-01}
+
   - job_name: prometheus
     static_configs:
       - targets: [10.10.10.10:9090]
@@ -96,6 +101,8 @@ scrape_configs:
         labels: {service: outline, instance_name: svc-apps-01}
       - targets: [https://kaneo.algebananazzzzz.com]
         labels: {service: kaneo, instance_name: svc-apps-01}
+      - targets: [https://blog.algebananazzzzz.com]
+        labels: {service: ghost, instance_name: svc-apps-01}
       - targets: [https://sso.algebananazzzzz.com]
         labels: {service: authentik, instance_name: svc-apps-01}
       - targets: [https://glance.algebananazzzzz.com]

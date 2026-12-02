@@ -36,6 +36,7 @@ name = "Databases"
 executions = [
   { execution.type = "DeployStack", execution.params.stack = "postgres", execution.params.services = [] },
   { execution.type = "DeployStack", execution.params.stack = "redis", execution.params.services = [] },
+  { execution.type = "DeployStack", execution.params.stack = "mysql", execution.params.services = [] },
 ]
 
 [[procedure.config.stage]]
@@ -50,4 +51,5 @@ executions = [
   { execution.type = "DeployStack", execution.params.stack = "kaneo", execution.params.services = [] },
   { execution.type = "DeployStack", execution.params.stack = "outline", execution.params.services = [] },
   { execution.type = "DeployStack", execution.params.stack = "glance", execution.params.services = [] },
+  { execution.type = "DeployStack", execution.params.stack = "ghost", execution.params.services = [] },
 ]

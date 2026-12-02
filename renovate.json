@@ -7,6 +7,12 @@
       "matchPackageNames": ["postgres", "redis"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Ghost tests only against MySQL 8.0, and a data directory moved to 8.4 can't go back.",
+      "matchPackageNames": ["mysql"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
     }
   ]
 }

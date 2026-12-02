@@ -33,3 +33,22 @@ file_paths = ["compose.yml"]
 environment = """
 REDIS_PASSWORD='[[REDIS_DEFAULT_PASSWORD]]'
 """
+
+[[stack]]
+name = "mysql"
+description = "Shared MySQL for app stacks that can't use Postgres."
+tags = ["database", "homelab-komodo"]
+deploy = true
+
+[stack.config]
+server = "svc-db-01"
+repo = "algebananazzzzz/homelab-komodo"
+branch = "main"
+run_directory = "stacks/database/mysql"
+file_paths = ["compose.yml"]
+# Single quotes keep Compose from expanding a `$` inside a value.
+environment = """
+MYSQL_ROOT_PASSWORD='[[MYSQL_ROOT_PASSWORD]]'
+"""
+# A sync redeploys a stack only when a listed file changes, so every file the stack reads is listed.
+config_files = ["initdb/10-databases.sql"]

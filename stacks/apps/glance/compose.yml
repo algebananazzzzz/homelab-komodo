@@ -10,6 +10,7 @@ services:
       OUTLINE_HOSTNAME: outline.algebananazzzzz.com
       AUTHENTIK_HOSTNAME: sso.algebananazzzzz.com
       NTFY_HOSTNAME: ntfy.algebananazzzzz.com
+      GHOST_HOSTNAME: blog.algebananazzzzz.com
     ports:
       - "8090:8080/tcp"
     volumes:

@@ -77,6 +77,9 @@ pages:
               - title: ntfy
                 url: https://${NTFY_HOSTNAME}
                 icon: di:ntfy
+              - title: Ghost
+                url: https://${GHOST_HOSTNAME}
+                icon: si:ghost
 
           # The html widget renders no frame of its own, so this repeats the one Glance draws around the Services monitor.
           - type: html

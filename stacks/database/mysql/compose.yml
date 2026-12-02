@@ -1,0 +1,39 @@
+name: mysql
+
+services:
+  mysql:
+    container_name: mysql
+    image: mysql:8.0.46
+    # Performance Schema holds about 200 MB that this 4 GB VM would rather give Postgres, and the exporter's default collectors don't read it.
+    command: ["--performance-schema=OFF"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    ports:
+      - "3306:3306/tcp"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP, so the network-less server the image runs during first-time init doesn't count as healthy.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mysql-exporter:
+    container_name: mysql-exporter
+    image: prom/mysqld-exporter:v0.21.0
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: ["--mysqld.address=mysql:3306", "--mysqld.username=root"]
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    ports:
+      - "9104:9104/tcp"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+    name: homelab-mysql-data
